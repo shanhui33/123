@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>徐明6标填报系统</title>
+
+    <!-- CSS 文件 -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部区域 -->
+        <header>
+            <h1><i class="fas fa-bridge"></i> 徐明6标填报系统</h1>
+            <p class="subtitle">请按顺序选择信息完成填报，选项将自动联动</p>
+        </header>
+
+        <div class="page-layout">
+            <!-- 表单容器 -->
+            <div class="left-form-container">
+                <form id="singlePageForm">
+                    <!-- 1. 选择桥梁 -->
+                    <div class="form-row">
+                        <label for="bridgeSelect"><i class="fas fa-archway"></i> 桥梁:</label>
+                        <select id="bridgeSelect" class="form-control" required>
+                            <option value="">-- 请选择桥梁 --</option>
+                            <option value="京杭运河特大桥">京杭运河特大桥</option>
+                            <option value="耿北沟大桥">耿北沟大桥</option>
+                            <option value="乡道Y612中桥">乡道Y612中桥</option>
+                            <option value="耿紫线分离式立交桥">耿紫线分离式立交桥</option>
+                        </select>
+                    </div>
+
+                    <!-- 2. 选择部位 -->
+                    <div class="form-row">
+                        <label for="partSelect"><i class="fas fa-cogs"></i> 部位:</label>
+                        <select id="partSelect" class="form-control" disabled required>
+                            <option value="">-- 请先选择桥梁 --</option>
+                        </select>
+                    </div>
+
+                    <!-- 3. 选择墩号 -->
+                    <div class="form-row">
+                        <label for="pierSelect"><i class="fas fa-industry"></i> 墩号:</label>
+                        <select id="pierSelect" class="form-control" disabled required>
+                            <option value="">-- 请先选择部位 --</option>
+                        </select>
+                    </div>
+
+                    <!-- 4. 墩台信息显示区域 -->
+                    <div id="pierInfo" class="pier-info" style="display: none;"></div>
+
+                    <!-- 5. 选择幅/编号 -->
+                    <div class="form-row">
+                        <label for="sectionSelect"><i class="fas fa-layer-group"></i> 编号:</label>
+                        <select id="sectionSelect" class="form-control" disabled required>
+                            <option value="">-- 请先选择墩号 --</option>
+                        </select>
+                        <div class="loader" id="sectionLoader"></div>
+                    </div>
+
+                    <!-- 6. 位置预览 -->
+                    <div class="form-row">
+                        <label><i class="fas fa-map-marker-alt"></i> 位置预览:</label>
+                        <div id="positionPreview" class="position-preview">
+                            请完成上方选择...
+                        </div>
+                    </div>
+
+                    <!-- 7. 选择工序 -->
+                    <div class="form-row">
+                        <label for="processSelect"><i class="fas fa-tasks"></i> 工序:</label>
+                        <select id="processSelect" class="form-control" disabled required>
+                            <option value="">-- 请先选择部位 --</option>
+                        </select>
+                    </div>
+
+                    <!-- 8. 选择日期 -->
+                    <div class="form-row">
+                        <label for="dateInput"><i class="far fa-calendar"></i> 日期:</label>
+                        <input type="date" id="dateInput" class="form-control" required>
+                    </div>
+                </form>
+            </div>
+
+                    <!-- 右边：汇总 -->
+            <div class="right-summary-container">
+                <form id="singlePageForm1">
+                    <!-- 信息汇总 - 修改为日志样式（在一个框格内） -->
+                    <div class="summary-box">
+                        <h3>填报信息汇总</h3>  <!-- 这里也移除了标题图标 -->
+                        <div class="summary-log">
+                            <div class="log-entry">
+                                <span class="log-label">桥梁:</span>
+                                <span id="summaryBridge" class="log-value">未选择</span>
+                            </div>
+                            <div class="log-entry">
+                                <span class="log-label">部位:</span>
+                                <span id="summaryPart" class="log-value">未选择</span>
+                            </div>
+                            <div class="log-entry">
+                                <span class="log-label">位置:</span>
+                                <span id="summaryPosition" class="log-value">未选择</span>
+                            </div>
+                            <div class="log-entry">
+                                <span class="log-label">工序:</span>
+                                <span id="summaryProcess" class="log-value">未选择</span>
+                            </div>
+                            <div class="log-entry">
+                                <span class="log-label">日期:</span>
+                                <span id="summaryDate" class="log-value">未选择</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 提交按钮 -->
+                    <div class="form-navigation">
+                        <button type="submit" class="btn btn-success" id="submitBtn">
+                            <i class="fas fa-paper-plane"></i> 提交数据
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+
+        <!-- 下载区域 -->
+        <div class="download-section">
+            <h3><i class="fas fa-download"></i> 下载数据文件</h3>
+            <div class="file-links">
+                <a href="#" class="file-link" onclick="bridgeForm.downloadFile('京杭运河特大桥'); return false;">
+                    京杭运河特大桥数据
+                </a>
+                <a href="#" class="file-link" onclick="bridgeForm.downloadFile('耿北沟大桥'); return false;">
+                    耿北沟大桥数据
+                </a>
+                <a href="#" class="file-link" onclick="bridgeForm.downloadFile('乡道Y612中桥'); return false;">
+                    乡道Y612中桥数据
+                </a>
+                <a href="#" class="file-link" onclick="bridgeForm.downloadFile('耿紫线分离式立交桥'); return false;">
+                    耿紫线分离式立交桥数据
+                </a>
+            </div>
+        </div>
+
+        <!-- 消息提示 -->
+        <div id="message" class="message"></div>
+    </div>
+
+    <!-- JavaScript 文件 -->
+    <script src="{{ url_for('static', filename='js/utils.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/ui-updater.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/form-handler.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/debug.js') }}"></script>
+</body>
+</html>
